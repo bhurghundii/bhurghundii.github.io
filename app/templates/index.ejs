@@ -22,24 +22,38 @@
     <%- include(process.cwd() + '/app/templates/navigation'); %>
   </header>
 
-  <main id="main-container">
-    <p>I am a software engineer and an artist.</p>
-    <p>From Bombay</p>
+  <main id="main-container" class="home">
+    <div class="home-text">
+      <p>I am a software engineer and an artist.</p>
+      <p>From Bombay</p>
 
-    <br />
+      <br />
 
-    <div>
-      <b> Currently working on: </b>
-      <ul style="list-style-type: none;">
-        <li><a href="https://www.albertcares.com/">Albert: AI which helps people get to their appointments</a></li>
-        <li><a href="https://github.com/bhurghundii/vibecheck.dev">Vibecheck: a merge gate that quizzes you on your AI's code before it ships</a></li>
-      </ul>
+      <div>
+        <b> Currently working on: </b>
+        <ul style="list-style-type: none;">
+          <li><a data-feature="albert" href="https://www.albertcares.com/">Albert: AI which helps people get to their appointments</a></li>
+          <li><a data-feature="vibecheck" href="https://github.com/bhurghundii/vibecheck.dev">Vibecheck: a merge gate that quizzes you on your AI's code before it ships</a></li>
+        </ul>
+      </div>
+
+      <br />
+      <br />
     </div>
 
-    <br />
-    <br />
+    <figure id="island" class="island" aria-hidden="true"></figure>
   </main>
 
   <%- include(process.cwd() + '/app/templates/footer'); %>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./assets/island.js"></script>
 </body>
 </html>
