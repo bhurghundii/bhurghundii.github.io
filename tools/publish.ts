@@ -29,6 +29,12 @@ switch (target) {
     publishArticle(mode);
     break;
 
+  case 'now':
+    console.log('\x1b[36m%s\x1b[0m', 'Run ArticlePublisher on _now...');
+    ArticlePublisher.publishArticles(undefined, ArticlePublisher.NOW);
+    console.log('\x1b[36m%s\x1b[0m', 'Done!');
+    break;
+
   case 'work':
     console.log('\x1b[36m%s\x1b[0m', 'Run WorkPublisher...');
 
@@ -45,7 +51,7 @@ switch (target) {
     console.log('\x1b[36m%s\x1b[0m', 'Run PagePublisher...');
 
     console.log('Publish all pages: PagePublisher.publishIndex()');
-    PagePublisher.publishIndex();
+    PagePublisher.publishIndex(ArticlePublisher.getNowArticles());
     console.log('Publish all pages: PagePublisher.publishContact()');
     PagePublisher.publishContact();
     break;

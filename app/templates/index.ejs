@@ -37,6 +37,34 @@
         </ul>
       </div>
 
+      <% if (updates.length) { %>
+        <% const latest = updates[0]; %>
+        <section class="now-updates">
+          <article class="now-latest">
+            <h2><a data-feature="now" href="./now/<%= latest.id %>.html"><%= latest.title %></a></h2>
+            <% if (latest.subtitle) { %>
+              <p class="now-subtitle"><%= latest.subtitle %></p>
+            <% } %>
+            <time><%= latest.date %></time>
+            <div class="now-body">
+              <%- latest.body %>
+            </div>
+          </article>
+
+          <% if (updates.length > 1) { %>
+            <b>Earlier updates:</b>
+            <ul class="now-earlier">
+              <% updates.slice(1).forEach((update) => { %>
+                <li>
+                  <a data-feature="now" href="./now/<%= update.id %>.html"><%= update.title %></a>
+                  <% if (update.subtitle) { %><span> - <%= update.subtitle %></span><% } %>
+                </li>
+              <% }) %>
+            </ul>
+          <% } %>
+        </section>
+      <% } %>
+
       <br />
       <br />
     </div>
