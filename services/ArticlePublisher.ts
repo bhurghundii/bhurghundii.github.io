@@ -22,12 +22,39 @@ import ArticleMetaInfo from './classes/ArticleMetaInfo';
 import Article from './classes/Article';
 import ArticleModel from './models/ArticleModel';
 
-class ArticlePublisher {
-  // A path of the directory containing markdown article files.
-  static ARTICLE_ORIGIN_PATH: string = path.join(__dirname, '../_articles');
+/**
+ * A folder of markdown posts and where its pages are published.
+ */
+export interface Collection {
+  // Directory containing the markdown files.
+  origin: string;
 
-  // A path of the directory containing HTML article files.
-  static ARTICLE_DIST_PATH: string = path.join(__dirname, '../app/public/article');
+  // Directory the HTML pages are written to.
+  dist: string;
+
+  // URL path the pages are served under, e.g. `/article`.
+  urlPath: string;
+
+  // Where the button at the bottom of a post leads.
+  listHref: string;
+}
+
+class ArticlePublisher {
+  // Posts listed under Writing.
+  static ARTICLES: Collection = {
+    origin: path.join(__dirname, '../_articles'),
+    dist: path.join(__dirname, '../app/public/article'),
+    urlPath: '/article',
+    listHref: '/articles.html',
+  };
+
+  // Updates shown on the homepage (Now).
+  static NOW: Collection = {
+    origin: path.join(__dirname, '../_now'),
+    dist: path.join(__dirname, '../app/public/now'),
+    urlPath: '/now',
+    listHref: '/',
+  };
 
   // A path of the article template file.
   static ARTICLE_TEMPLATE: Buffer = fs.readFileSync(path.join(__dirname, '../app/templates/article.ejs'));
@@ -96,11 +123,13 @@ class ArticlePublisher {
    * Returns an article in article directory as object by filename.
    *
    * @param filename - An article filename.
+   * @param collection - The folder the file is in. Defaults to `_articles`.
    */
-  public static getArticleByFilename(filename: string) {
-    const mdContent = String(fs.readFileSync(`${this.ARTICLE_ORIGIN_PATH}/${filename}`));
+  public static getArticleByFilename(filename: string, collection: Collection = this.ARTICLES) {
+    const mdContent = String(fs.readFileSync(`${collection.origin}/${filename}`));
     const mdContentWithToc = `::: toggle(Table of Contents)\n[[toc]]\n:::\n${mdContent}`;
     const htmlContent: string = this.md.render(this.extractContent(mdContentWithToc));
+    const htmlBody: string = this.md.render(this.extractContent(mdContent));
     const metaInfo: ArticleMetaInfo = this.extractMetaInfo(String(mdContent));
 
     return new Article({
@@ -110,6 +139,7 @@ class ArticlePublisher {
       date: metaInfo.getDate(),
       tags: metaInfo.getTags(),
       content: htmlContent,
+      body: htmlBody,
     });
   }
 
@@ -150,52 +180,59 @@ class ArticlePublisher {
   }
 
   /**
-   * Converts markdown article files to HTML files.
-   *
-   * @param id - A specific article ID. If not given, publishes all articles.
+   * Returns every post in a collection, sorted by ID ascending.
    */
-  public static publishArticles(id?: number) {
-    const articleFiles: string[] = fs.readdirSync(this.ARTICLE_ORIGIN_PATH)
-      .filter((file) => !this.IGNORED_FILES.includes(file));
+  public static getAllArticles(collection: Collection = this.ARTICLES): ArticleModel[] {
+    return fs.readdirSync(collection.origin)
+      .filter((file) => !this.IGNORED_FILES.includes(file))
+      .map((file) => ArticlePublisher.getArticleByFilename(file, collection).getArticle())
+      .sort((a, b) => a.id - b.id);
+  }
 
-    const distArticles: ArticleModel[] = articleFiles.map((articleFile: string, index: number) => {
-      const article = ArticlePublisher.getArticleByFilename(articleFile).getArticle();
-      const nextArticle = articleFiles[index + 1]
-          && ArticlePublisher.getArticleByFilename(articleFiles[index + 1]).getArticle();
-      const prevArticle = articleFiles[index - 1]
-          && ArticlePublisher.getArticleByFilename(articleFiles[index - 1]).getArticle();
+  /**
+   * Returns the posts in `_now`, newest first.
+   */
+  public static getNowArticles(): ArticleModel[] {
+    return this.getAllArticles(this.NOW).reverse();
+  }
 
-      if (id !== undefined) {
-        if (article.id === id) {
-          console.log(`* ${article.id}: ${article.title}`);
-          fs.writeFileSync(
-            `${this.ARTICLE_DIST_PATH}/${article.id}.html`,
-            ejs.render(String(this.ARTICLE_TEMPLATE), {
-              article,
-              nextArticle,
-              prevArticle,
-            }),
-          );
-        }
+  /**
+   * Converts markdown files in a collection to HTML files.
+   *
+   * @param id - A specific article ID. If not given, publishes all of them.
+   * @param collection - Which folder to publish. Defaults to `_articles`.
+   */
+  public static publishArticles(id?: number, collection: Collection = this.ARTICLES) {
+    const articles: ArticleModel[] = this.getAllArticles(collection);
 
-        return article;
+    if (!fs.existsSync(collection.dist)) {
+      fs.mkdirSync(collection.dist, { recursive: true });
+    }
+
+    articles.forEach((article: ArticleModel, index: number) => {
+      if (id !== undefined && article.id !== id) {
+        return;
       }
 
       fs.writeFileSync(
-        `${this.ARTICLE_DIST_PATH}/${article.id}.html`,
+        `${collection.dist}/${article.id}.html`,
         ejs.render(String(this.ARTICLE_TEMPLATE), {
           article,
-          nextArticle,
-          prevArticle,
+          nextArticle: articles[index + 1],
+          prevArticle: articles[index - 1],
+          urlPath: collection.urlPath,
+          listHref: collection.listHref,
         }),
       );
 
       console.log(`* ${article.id}: ${article.title}`);
-      return article;
     });
 
-    const sortedDistArticles: ArticleModel[] = distArticles.sort((a, b) => a.id - b.id);
-    PagePublisher.publishArticles(sortedDistArticles);
+    if (collection === this.NOW) {
+      PagePublisher.publishIndex([...articles].reverse());
+    } else {
+      PagePublisher.publishArticles(articles);
+    }
   }
 }
 

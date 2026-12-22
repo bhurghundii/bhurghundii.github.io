@@ -28,6 +28,8 @@ echo "> ts-node ./tools/publish.ts page"
 ts-node ./tools/publish.ts page
 echo "> ts-node ./tools/publish.ts article"
 ts-node ./tools/publish.ts article
+echo "> ts-node ./tools/publish.ts now"
+ts-node ./tools/publish.ts now
 echo "> ts-node ./tools/publish.ts work"
 ts-node ./tools/publish.ts work
 
