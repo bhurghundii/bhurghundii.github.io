@@ -5,23 +5,25 @@ import ArticleModel from './models/ArticleModel';
 import WorkModel from './models/WorkModel';
 
 class PagePublisher {
-  public static publishPage(page?: 'index') {
+  public static publishPage(page: string, updates: ArticleModel[] = []) {
     switch (page) {
-      case 'index':
-        PagePublisher.publishIndex();
+      case 'contact':
+        PagePublisher.publishContact();
         break;
       default:
-        PagePublisher.publishIndex();
+        PagePublisher.publishIndex(updates);
     }
   }
 
   /**
    * Builds `index` page template file.
+   *
+   * @param updates - Posts from `_now`, newest first.
    */
-  public static publishIndex() {
+  public static publishIndex(updates: ArticleModel[] = []) {
     const TEMPLATE: Buffer = fs.readFileSync(path.join(__dirname, '../app/templates/index.ejs'));
     const DIST_PATH: string = path.join(__dirname, '../app/public/index.html');
-    fs.writeFileSync(DIST_PATH, ejs.render(String(TEMPLATE)));
+    fs.writeFileSync(DIST_PATH, ejs.render(String(TEMPLATE), { updates }));
   }
 
   /**

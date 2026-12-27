@@ -34,8 +34,37 @@
         <ul style="list-style-type: none;">
           <li><a data-feature="albert" href="https://www.albertcares.com/">Albert: AI which helps people get to their appointments</a></li>
           <li><a data-feature="vibecheck" href="https://github.com/bhurghundii/vibecheck.dev">Vibecheck: a merge gate that quizzes you on your AI's code before it ships</a></li>
+          <li><a data-feature="valuestudies" href="https://www.valuestudiescoach.com/">Value Studies Coach: helping 1K+ a week to train their art skills</a></li>
         </ul>
       </div>
+
+      <% if (updates.length) { %>
+        <% const latest = updates[0]; %>
+        <section class="now-updates">
+          <article class="now-latest">
+            <h2><a data-feature="now" href="./now/<%= latest.id %>.html"><%= latest.title %></a></h2>
+            <% if (latest.subtitle) { %>
+              <p class="now-subtitle"><%= latest.subtitle %></p>
+            <% } %>
+            <time><%= latest.date %></time>
+            <div class="now-body">
+              <%- latest.body %>
+            </div>
+          </article>
+
+          <% if (updates.length > 1) { %>
+            <b>Earlier updates:</b>
+            <ul class="now-earlier">
+              <% updates.slice(1).forEach((update) => { %>
+                <li>
+                  <a data-feature="now" href="./now/<%= update.id %>.html"><%= update.title %></a>
+                  <% if (update.subtitle) { %><span> - <%= update.subtitle %></span><% } %>
+                </li>
+              <% }) %>
+            </ul>
+          <% } %>
+        </section>
+      <% } %>
 
       <br />
       <br />

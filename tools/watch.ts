@@ -16,7 +16,7 @@ templateWatcher.on('all', (_, path) => {
   const match = path.match(/([^/]+)\.ejs/);
   if (match) {
     const filename = match[1];
-    PagePublisher.publishPage(filename);
+    PagePublisher.publishPage(filename, ArticlePublisher.getNowArticles());
   }
 });
 
@@ -47,5 +47,13 @@ articleWatcher.on('all', (_, path) => {
     const filename = `${match[1]}.md`;
     const { article: { id } } = ArticlePublisher.getArticleByFilename(filename);
     ArticlePublisher.publishArticles(id);
+  }
+});
+
+const nowWatcher = new Watcher('_now', { ignoreInitial: true });
+nowWatcher.on('all', (_, path) => {
+  console.log(path);
+  if (path.endsWith('.md')) {
+    ArticlePublisher.publishArticles(undefined, ArticlePublisher.NOW);
   }
 });
