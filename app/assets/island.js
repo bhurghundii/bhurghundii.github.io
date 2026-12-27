@@ -12,7 +12,7 @@ const BASE_WIDTH = 1.5;
 const FOCUS_WIDTH = 2.6;
 
 // Order sets where each feature sits around the island.
-const FEATURES = ['now', 'albert', 'vibecheck', 'works', 'contact', 'writing'];
+const FEATURES = ['now', 'albert', 'vibecheck', 'valuestudies', 'works', 'contact', 'writing'];
 
 // Nav links live in a shared template, so they are wired up by id here.
 const NAV_FEATURES = {
@@ -232,6 +232,24 @@ function init() {
         solid(box(0.42, 0.04, 0.03), g, ink, { p: [sgn * 0.77, 0.58, 0] });
         solid(box(0.07, 0.72, 0.07), g, ink, { p: [sgn * 1.0, 0.36, 0] });
       });
+    },
+
+    valuestudies(g, ink) {
+      // easel holding a value study: a shaded sphere on a table
+      [-1, 1].forEach((sgn) => {
+        solid(box(0.07, 1.6, 0.07), g, ink, { p: [sgn * 0.3, 0.78, 0], r: [0, 0, sgn * 0.14] });
+      });
+      solid(box(0.07, 1.6, 0.07), g, ink, { p: [0, 0.76, -0.3], r: [0.35, 0, 0] });
+      solid(box(1.0, 0.06, 0.18), g, ink, { p: [0, 0.52, 0.08] });
+      solid(box(0.9, 0.8, 0.05), g, ink, { p: [0, 0.95, 0.08] });
+      const z = 0.115;
+      const hatch = [];
+      for (let i = 0; i < 5; i += 1) {
+        const x = 0.02 + i * 0.045;
+        const h = Math.sqrt(0.24 * 0.24 - x * x);
+        hatch.push([[x, 1.0 - h, z], [x, 1.0 + h * (0.7 - i * 0.1), z]]);
+      }
+      strokes([circle(0, 1.0, z, 0.24, 20), [[-0.45, 0.76, z], [0.45, 0.76, z]], ...hatch], g, ink);
     },
 
     works(g, ink) {
