@@ -51,7 +51,7 @@ switch (target) {
     console.log('\x1b[36m%s\x1b[0m', 'Run PagePublisher...');
 
     console.log('Publish all pages: PagePublisher.publishIndex()');
-    PagePublisher.publishIndex(ArticlePublisher.getNowArticles());
+    PagePublisher.publishIndex();
     console.log('Publish all pages: PagePublisher.publishContact()');
     PagePublisher.publishContact();
     break;

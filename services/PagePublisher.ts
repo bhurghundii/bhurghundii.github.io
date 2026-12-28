@@ -5,25 +5,23 @@ import ArticleModel from './models/ArticleModel';
 import WorkModel from './models/WorkModel';
 
 class PagePublisher {
-  public static publishPage(page: string, updates: ArticleModel[] = []) {
+  public static publishPage(page: string) {
     switch (page) {
       case 'contact':
         PagePublisher.publishContact();
         break;
       default:
-        PagePublisher.publishIndex(updates);
+        PagePublisher.publishIndex();
     }
   }
 
   /**
    * Builds `index` page template file.
-   *
-   * @param updates - Posts from `_now`, newest first.
    */
-  public static publishIndex(updates: ArticleModel[] = []) {
+  public static publishIndex() {
     const TEMPLATE: Buffer = fs.readFileSync(path.join(__dirname, '../app/templates/index.ejs'));
     const DIST_PATH: string = path.join(__dirname, '../app/public/index.html');
-    fs.writeFileSync(DIST_PATH, ejs.render(String(TEMPLATE), { updates }));
+    fs.writeFileSync(DIST_PATH, ejs.render(String(TEMPLATE)));
   }
 
   /**
@@ -32,7 +30,20 @@ class PagePublisher {
   public static publishArticles(articles: ArticleModel[]) {
     const TEMPLATE: Buffer = fs.readFileSync(path.join(__dirname, '../app/templates/articles.ejs'));
     const DIST_PATH: string = path.join(__dirname, '../app/public/articles.html');
-    fs.writeFileSync(DIST_PATH, ejs.render(String(TEMPLATE), { articles }));
+    fs.writeFileSync(DIST_PATH, ejs.render(String(TEMPLATE), {
+      articles, title: 'Articles', urlPath: '/article', showIntro: true,
+    }));
+  }
+
+  /**
+   * Builds the `now` page, listing the posts in `_now`.
+   */
+  public static publishNow(articles: ArticleModel[]) {
+    const TEMPLATE: Buffer = fs.readFileSync(path.join(__dirname, '../app/templates/articles.ejs'));
+    const DIST_PATH: string = path.join(__dirname, '../app/public/now.html');
+    fs.writeFileSync(DIST_PATH, ejs.render(String(TEMPLATE), {
+      articles, title: 'Now', urlPath: '/now', showIntro: false,
+    }));
   }
 
   /**

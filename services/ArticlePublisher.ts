@@ -48,12 +48,12 @@ class ArticlePublisher {
     listHref: '/articles.html',
   };
 
-  // Updates shown on the homepage (Now).
+  // Weekly updates listed under Now.
   static NOW: Collection = {
     origin: path.join(__dirname, '../_now'),
     dist: path.join(__dirname, '../app/public/now'),
     urlPath: '/now',
-    listHref: '/',
+    listHref: '/now.html',
   };
 
   // A path of the article template file.
@@ -129,7 +129,6 @@ class ArticlePublisher {
     const mdContent = String(fs.readFileSync(`${collection.origin}/${filename}`));
     const mdContentWithToc = `::: toggle(Table of Contents)\n[[toc]]\n:::\n${mdContent}`;
     const htmlContent: string = this.md.render(this.extractContent(mdContentWithToc));
-    const htmlBody: string = this.md.render(this.extractContent(mdContent));
     const metaInfo: ArticleMetaInfo = this.extractMetaInfo(String(mdContent));
 
     return new Article({
@@ -139,7 +138,6 @@ class ArticlePublisher {
       date: metaInfo.getDate(),
       tags: metaInfo.getTags(),
       content: htmlContent,
-      body: htmlBody,
     });
   }
 
@@ -190,13 +188,6 @@ class ArticlePublisher {
   }
 
   /**
-   * Returns the posts in `_now`, newest first.
-   */
-  public static getNowArticles(): ArticleModel[] {
-    return this.getAllArticles(this.NOW).reverse();
-  }
-
-  /**
    * Converts markdown files in a collection to HTML files.
    *
    * @param id - A specific article ID. If not given, publishes all of them.
@@ -229,7 +220,7 @@ class ArticlePublisher {
     });
 
     if (collection === this.NOW) {
-      PagePublisher.publishIndex([...articles].reverse());
+      PagePublisher.publishNow(articles);
     } else {
       PagePublisher.publishArticles(articles);
     }
