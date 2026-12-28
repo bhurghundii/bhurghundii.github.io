@@ -16,7 +16,7 @@ templateWatcher.on('all', (_, path) => {
   const match = path.match(/([^/]+)\.ejs/);
   if (match) {
     const filename = match[1];
-    PagePublisher.publishPage(filename, ArticlePublisher.getNowArticles());
+    PagePublisher.publishPage(filename);
   }
 });
 
